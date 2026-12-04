@@ -19,7 +19,7 @@ function htmlScheda(d) {
       <button type="button" class="std-chiudi" aria-label="Chiudi">×</button>
       <span class="std-cantina">${esc(s.cantina) || "&nbsp;"}</span>
       <h2>${esc(s.nome)}</h2>
-      <p class="std-denominazione">${esc([s.denominazione, d.tipologia].filter(Boolean).join(" · "))}</p>
+      <p class="std-denominazione">${esc([s.denominazione, d.tipologia && !new RegExp("\\b" + d.tipologia + "\\b", "i").test(s.denominazione || "") ? d.tipologia : ""].filter(Boolean).join(" · "))}</p>
       <div id="std-corpo">
         <h3>Scheda del vino</h3>
         <dl class="std-voci">${VOCI_SCHEDA.map(([k, t]) => `<div class="${LUNGHE.has(k) ? "lunga" : ""}"><dt>${t}</dt><dd class="${vuota(k) ? "vuota" : ""}">${vuota(k) ? "—" : esc(s[k])}</dd></div>`).join("")}</dl>
