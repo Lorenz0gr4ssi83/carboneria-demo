@@ -55,6 +55,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--oro-chiaro)
 .pastiglia { display: inline-block; margin: 0 6px 6px 0; padding: 4px 10px; border-radius: 20px; background: var(--oro-chiaro); font-size: 13px; color: var(--nero); }
 .avviso { position: fixed; left: 50%; bottom: 90px; transform: translate(-50%, 20px); opacity: 0; transition: .25s; z-index: 99; background: var(--nero); color: #fff; padding: 12px 18px; border-radius: 12px; box-shadow: var(--ombra); max-width: 90vw; pointer-events: none; }
 .avviso.visibile { opacity: 1; transform: translate(-50%, 0); }
+/* con la scheda del vino aperta l'avviso sta sopra la scheda, così non copre i pulsanti in fondo */
+body.con-scheda .avviso { top: 8px; bottom: auto; transform: translate(-50%, -20px); }
+body.con-scheda .avviso.visibile { transform: translate(-50%, 0); }
 .avviso.errore { background: #a3243b; }
 .avviso.ok { background: var(--verde); }
 .velo { position: fixed; inset: 0; background: rgba(27,27,27,.45); display: grid; place-items: center; z-index: 100; padding: 20px; }
