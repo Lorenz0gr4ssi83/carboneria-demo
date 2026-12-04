@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1b1b">
+<title>Carboneria Gastronomica</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.jpg">
+<link rel="apple-touch-icon" href="logo.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="avviso" class="avviso" role="status"></div>
+<script>
+// Demo online: il server gira nel browser; alla prima apertura si attiva e la pagina si ricarica da sola
+window.DEMO_ONLINE = true; // «Importa scheda vino» legge la scheda nel browser (scheda-browser.js)
+if ("serviceWorker" in navigator && !navigator.serviceWorker.controller) {
+  navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => { if (!navigator.serviceWorker.controller) location.reload(); });
+  document.write('<p style="font:16px Georgia,serif;text-align:center;margin-top:30vh;color:#7a1f25">Carboneria Gastronomica · apro la Demo…</p>');
+  throw new Error("attendo il service worker");
+}
+</script>
+<script src="mappa.js"></script>
+<script src="pagine2.js"></script>
+<script src="pagine3.js"></script>
+<script src="pagine4.js"></script>
+<script src="scheda.js"></script>
+<script src="scheda-browser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
