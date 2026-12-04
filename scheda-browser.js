@@ -49,6 +49,8 @@ function sbSimile(a, b) {
 function sbPulisci(t) {
   // ettolitri letti «hi» dopo un numero («35 hi» → «35 hl») e parole delle schede tecniche lette con una lettera in più («trimontaggi»)
   t = t.replace(/(\d)\s?hi\b/g, "$1 hl").replace(/\btrimontaggi\b/gi, "rimontaggi").replace(/\bmimerosi\b/gi, "numerosi").replace(/\bborriglia\b/gi, "bottiglia");
+  // punto e virgola letto come due punti prima di «il restante» («nuove per un terzo: il restante 50%»)
+  t = t.replace(/:\s(?=il restante\b)/g, "; ");
   // titoli con le lettere staccate («N O T E  T E C N I C H E :») → «NOTE TECNICHE:»
   t = t.replace(/(?:\b[A-ZÀ-Ü] ){3,}[A-ZÀ-Ü]\b/g, (m) => m.replace(/ {2,}/g, "\u0000").replace(/ /g, "").replace(/\u0000/g, " "));
   t = t.replace(/^NOTETECNICHE/, "NOTE TECNICHE").replace(/^CARATTERISTICHEORGANOLETTICHE/, "CARATTERISTICHE ORGANOLETTICHE");
@@ -152,6 +154,11 @@ function sbEstrai(righe) {
     .flatMap((p) => p.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ü])/));
   if (!campi.degustazione) campi.degustazione = frasi
     .filter((f) => /\b(profum[oi]|sapore|bouquet|al naso|in bocca|al palato)\b/i.test(f)).join(" ").trim();
+  // il colore scritto dentro una frase del testo («il Falerno, di colore rosso profondo, nasce da …») entra in testa alle note di degustazione
+  if (campi.degustazione && !/\bcolore\b/i.test(campi.degustazione)) {
+    const col = /\bdi colore\s+([a-zà-ü]+(?:\s+[a-zà-ü]+){0,2})\s*[,.;]/i.exec(righe.map((q) => q[4]).join(" "));
+    if (col) campi.degustazione = "Colore " + col[1].toLowerCase() + ". " + campi.degustazione;
+  }
   // vinificazione senza voce (titolo disegnato, non scritto): le frasi intere su macerazione, fermentazione e affinamento
   if (!campi.vinificazione) campi.vinificazione = frasi
     .filter((f) => /\b(maceraz\w*|fermentaz\w*|vinificat\w*|affina\w*|barrique\w*|svinat\w*|pressatur\w*)\b/i.test(f)).join(" ").trim();
@@ -392,7 +399,9 @@ function sbCompleta(campi, righe, atteso) {
       // il vino della lista, con la cantina già ritrovata sull'etichetta: basta una parola del nome ritrovata, anche a pezzi («ALERN», «ASSIC»)
       const pezzo = (w) => parole.some((p) => p.length >= 4 && [...Array(Math.max(0, w.length - 3)).keys()].some((i) => p.includes(w.slice(i, i + 4))));
       const suo = atteso && atteso.cantina && campi.cantina === atteso.cantina && (d === den[0] || d === den[1]);
-      if (chiave.length < (suo ? 1 : 2) || !(suo ? chiave.some((w) => c(w) || (w.length >= 6 && pezzo(w))) : chiave.every(c))) continue;
+      // senza vino in lista: una parola della denominazione letta intera e le altre almeno a pezzi («FALERNO» + «ASSIC»)
+      const tutte = chiave.some(c) && chiave.every((w) => c(w) || (w.length >= 6 && pezzo(w)));
+      if (chiave.length < (suo ? 1 : 2) || !(suo ? chiave.some((w) => c(w) || (w.length >= 6 && pezzo(w))) : tutte)) continue;
       // le parole di colore o tipo in coda («Rosso») restano solo se sono scritte sull'etichetta
       const w = d.split(/\s+/); while (w.length > 2 && /^(rosso|bianco|rosato|riserva|superiore|classico)$/i.test(w[w.length - 1]) && !c(w[w.length - 1].toUpperCase())) w.pop();
       const dd = w.join(" "), n = String(campi.nome || "").toLowerCase();
